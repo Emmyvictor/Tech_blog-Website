@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ profile_user.username }}'s Profile - TechBlog{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Cover Photo -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm mb-4">
+                <div style="height: 250px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 6px 6px 0 0;">
+                    {% if profile_user.profile.cover_photo %}
+                        <img src="{{ profile_user.profile.cover_photo.url }}" alt="Cover" style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px 6px 0 0;">
+                    {% endif %}
+                </div>
+                
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-start">
+                                <!-- Avatar -->
+                                <div style="margin-top: -80px; margin-right: 20px;">
+                                    {% if profile_user.profile.avatar %}
+                                        <img src="{{ profile_user.profile.avatar.url }}" alt="{{ profile_user.username }}" 
+                                             class="rounded-circle border border-4 border-white shadow" 
+                                             style="width: 150px; height: 150px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="rounded-circle border border-4 border-white shadow d-flex align-items-center justify-content-center" 
+                                             style="width: 150px; height: 150px; background-color: #667eea;">
+                                            <i class="fas fa-user fa-4x text-white"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- User Info -->
+                                <div class="flex-grow-1">
+                                    <h2 class="mb-1">
+                                        {{ profile_user.get_full_name|default:profile_user.username }}
+                                        {% if profile_user.is_staff %}
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="fas fa-shield-alt"></i> Staff
+                                            </span>
+                                        {% endif %}
+                                    </h2>
+                                    <p class="text-muted mb-2">@{{ profile_user.username }}</p>
+                                    
+                                    <div class="mb-2">
+                                        <span class="badge bg-primary">
+                                            <i class="fas fa-code"></i> {{ profile_user.profile.get_tech_stack_display }}
+                                        </span>
+                                        {% if profile_user.profile.location %}
+                                            <span class="badge bg-secondary">
+                                                <i class="fas fa-map-marker-alt"></i> {{ profile_user.profile.location }}
+                                            </span>
+                                        {% endif %}
+                                    </div>
+
+                                    {% if profile_user.profile.bio %}
+                                        <p class="mb-3">{{ profile_user.profile.bio }}</p>
+                                    {% endif %}
+
+                                    <!-- Social Links -->
+                                    <div class="mb-3">
+                                        {% if profile_user.profile.github_url %}
+                                            <a href="{{ profile_user.profile.github_url }}" target="_blank" class="btn btn-sm btn-outline-secondary me-2">
+                                                <i class="fab fa-github"></i> GitHub
+                                            </a>
+                                        {% endif %}
+                                        {% if profile_user.profile.linkedin_url %}
+                                            <a href="{{ profile_user.profile.linkedin_url }}" target="_blank" class="btn btn-sm btn-outline-primary me-2">
+                                                <i class="fab fa-linkedin"></i> LinkedIn
+                                            </a>
+                                        {% endif %}
+                                        {% if profile_user.profile.twitter_url %}
+                                            <a href="{{ profile_user.profile.twitter_url }}" target="_blank" class="btn btn-sm btn-outline-info me-2">
+                                                <i class="fab fa-twitter"></i> Twitter
+                                            </a>
+                                        {% endif %}
+                                        {% if profile_user.profile.website_url %}
+                                            <a href="{{ profile_user.profile.website_url }}" target="_blank" class="btn btn-sm btn-outline-success">
+                                                <i class="fas fa-globe"></i> Website
+                                            </a>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Stats -->
+                                    <div class="d-flex gap-4">
+                                        <div>
+                                            <strong>{{ post_count }}</strong>
+                                            <span class="text-muted">Posts</span>
+                                        </div>
+                                        <div>
+                                            <a href="{% url 'accounts:followers' profile_user.username %}" class="text-decoration-none text-dark">
+                                                <strong>{{ profile_user.profile.follower_count }}</strong>
+                                                <span class="text-muted">Followers</span>
+                                            </a>
+                                        </div>
+                                        <div>
+                                            <a href="{% url 'accounts:following' profile_user.username %}" class="text-decoration-none text-dark">
+                                                <strong>{{ profile_user.profile.following_count }}</strong>
+                                                <span class="text-muted">Following</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 text-md-end">
+                            {% if user.is_authenticated %}
+                                {% if user == profile_user %}
+                                    <a href="{% url 'accounts:edit_profile' %}" class="btn btn-outline-primary">
+                                        <i class="fas fa-edit"></i> Edit Profile
+                                    </a>
+                                {% else %}
+                                    <form method="post" action="{% url 'accounts:follow_unfollow' profile_user.username %}">
+                                        {% csrf_token %}
+                                        {% if is_following %}
+                                            <button type="submit" class="btn btn-secondary">
+                                                <i class="fas fa-user-minus"></i> Unfollow
+                                            </button>
+                                        {% else %}
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="fas fa-user-plus"></i> Follow
+                                            </button>
+                                        {% endif %}
+                                    </form>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Posts Section -->
+    <div class="row">
+        <div class="col-12">
+            <h4 class="mb-4">
+                <i class="fas fa-newspaper"></i> Posts by {{ profile_user.username }}
+            </h4>
+
+            {% if posts %}
+                {% for post in posts %}
+                    <div class="card mb-3 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex">
+                                {% if post.featured_image %}
+                                    <div class="me-3">
+                                        <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" 
+                                             style="width: 200px; height: 120px; object-fit: cover; border-radius: 4px;">
+                                    </div>
+                                {% endif %}
+                                
+                                <div class="flex-grow-1">
+                                    <h5>
+                                        <a href="{% url 'blog:post_detail' post.slug %}" class="text-decoration-none text-dark">
+                                            {{ post.title }}
+                                        </a>
+                                    </h5>
+                                    
+                                    <p class="text-muted mb-2">{{ post.excerpt|truncatewords:30 }}</p>
+                                    
+                                    <div class="d-flex align-items-center text-muted small">
+                                        <span class="me-3">
+                                            <i class="far fa-calendar"></i> {{ post.created_at|date:"M d, Y" }}
+                                        </span>
+                                        <span class="me-3">
+                                            <i class="far fa-clock"></i> {{ post.reading_time }} min read
+                                        </span>
+                                        <span class="me-3">
+                                            <i class="far fa-eye"></i> {{ post.views }} views
+                                        </span>
+                                        <span class="me-3">
+                                            <i class="far fa-heart"></i> {{ post.like_count }}
+                                        </span>
+                                        <span>
+                                            <i class="far fa-comment"></i> {{ post.comment_count }}
+                                        </span>
+                                    </div>
+
+                                    {% if post.category %}
+                                        <div class="mt-2">
+                                            <a href="{% url 'blog:category_posts' post.category.slug %}" 
+                                               class="badge bg-secondary text-decoration-none">
+                                                {{ post.category.name }}
+                                            </a>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> 
+                    {{ profile_user.username }} hasn't published any posts yet.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

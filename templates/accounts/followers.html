@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.username }}'s Followers - TechBlog{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3><i class="fas fa-users"></i> Followers of {{ profile_user.username }}</h3>
+                <a href="{% url 'accounts:profile' profile_user.username %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Profile
+                </a>
+            </div>
+
+            {% if followers %}
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        {% for follower in followers %}
+                            <div class="d-flex align-items-center {% if not forloop.last %}border-bottom{% endif %} pb-3 mb-3">
+                                <div class="me-3">
+                                    {% if follower.profile.avatar %}
+                                        <img src="{{ follower.profile.avatar.url }}" alt="{{ follower.username }}" 
+                                             class="rounded-circle" style="width: 60px; height: 60px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center" 
+                                             style="width: 60px; height: 60px;">
+                                            <i class="fas fa-user fa-2x text-white"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="flex-grow-1">
+                                    <h5 class="mb-1">
+                                        <a href="{% url 'accounts:profile' follower.username %}" class="text-decoration-none text-dark">
+                                            {{ follower.get_full_name|default:follower.username }}
+                                        </a>
+                                    </h5>
+                                    <p class="text-muted mb-1">@{{ follower.username }}</p>
+                                    {% if follower.profile.bio %}
+                                        <p class="mb-0 small">{{ follower.profile.bio|truncatewords:15 }}</p>
+                                    {% endif %}
+                                </div>
+
+                                <div>
+                                    {% if user.is_authenticated and user != follower %}
+                                        <a href="{% url 'accounts:profile' follower.username %}" class="btn btn-sm btn-outline-primary">
+                                            View Profile
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> 
+                    {{ profile_user.username }} doesn't have any followers yet.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

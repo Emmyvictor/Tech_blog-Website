@@ -1,0 +1,7 @@
+env
+.env
+/env
+staticfiles
+/staticfiles
+venv
+/venv
